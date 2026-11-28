@@ -1,0 +1,56 @@
+name: Build and Deploy to GitHub Pages
+
+on:
+  # Tự động chạy mỗi khi có code được merge (hoặc push) vào nhánh master
+  push:
+    branches: ["master"]
+  # Cho phép bấm chạy thủ công trong tab Actions khi cần
+  workflow_dispatch:
+
+# Quyền tối thiểu để GitHub Actions đọc code và xuất bản lên Pages
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Tránh xung đột khi nhiều lần merge diễn ra liên tiếp
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      # --- BỎ DẤU # BÊN DƯỚI NẾU DÙNG REACT / VITE / NODE ---
+      # - name: Setup Node
+      #   uses: actions/setup-node@v4
+      #   with:
+      #     node-version: 20
+      # - name: Install and Build
+      #   run: |
+      #     npm ci
+      #     npm run build
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          # Đổi thành './dist' hoặc './build' nếu dùng framework có bước build
+          path: '.'
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
