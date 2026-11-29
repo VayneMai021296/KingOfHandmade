@@ -2,15 +2,15 @@
    1. BIẾN MÀU SẮC & CẤU HÌNH CHUNG (Sửa nhanh giao diện toàn trang tại đây)
    ========================================================================== */
 :root {
-  --accent: #0d9488;                   /* Màu xanh chủ đạo (logo, giá, hover) */
-  --accent-dark: #0f766e;              /* Màu xanh đậm khi tab đang chọn */
-  --accent-soft: rgba(13, 148, 136, 0.09); /* Nền xanh nhạt khi rê chuột vào tab */
+  --accent: #14b8a6;                   /* Màu xanh chủ đạo (logo, giá, hover) */
+  --accent-dark: #2dd4bf;            /* Màu xanh đậm khi tab đang chọn */
+  --accent-soft: rgba(20, 184, 166, 0.16); /* Nền xanh nhạt khi rê chuột vào tab */
   --discount-bg: #e13b44;              /* Màu nền nhãn giảm giá (nếu có) */
 
-  --bg-page: #f5f6f8;                  /* Màu nền tổng thể của trang */
-  --bg-card: #ffffff;                  /* Màu nền từng thẻ sản phẩm */
-  --border-color: #dcdcdc;             /* Màu viền thẻ */
-  --text-main: #111111;                /* Màu chữ chính */
+  --bg-page: #252728;                  /* Màu nền tổng thể của trang */
+  --bg-card: #333334;                  /* Màu nền từng thẻ sản phẩm */
+  --border-color: #858585;             /* Màu viền thẻ */
+  --text-main: #bbbbbb;                /* Màu chữ chính */
   --text-muted: #8c8c8c;               /* Màu chữ phụ (@handle) */
 
   --navbar-height: 64px;               /* Chiều cao thanh menu trên cùng */
@@ -24,11 +24,47 @@
 }
 
 body {
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
-  background-color: var(--bg-page);
+  min-height: 100vh;
+  background-color: var(--bg-page);            /* Màu nền dự phòng trong lúc GIF đang tải */
+  background-image:
+    linear-gradient(rgba(0, 0, 0, 0.45), rgba(0, 0, 0, 0.45)), /* Lớp phủ tối 45% giúp nổi bật thẻ sản phẩm (đổi 0.45 thành 0 nếu muốn giữ nguyên độ sáng gốc) */
+    url("../images/background.gif");        /* Đường dẫn lùi 1 cấp từ thư mục css/ ra images/ */
+  background-size: cover;                   /* Phủ kín toàn bộ màn hình mà không bị méo hình */
+  background-position: center center;       /* Căn giữa ảnh GIF */
+  background-repeat: no-repeat;             /* Không lặp lại ảnh */
+  background-attachment: fixed;             /* Giữ cố định nền GIF khi cuộn trang */
+font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
   color: var(--text-main);
 }
+/* ==========================================================================
+   BO NHẸ GÓC & ĐỘ DÀY VIỀN (THICKNESS) CHO TỪNG THẺ SẢN PHẨM
+   ========================================================================== */
+:root {
+  --card-radius: 10px;                     /* Độ bo góc thẻ */
+  --card-border-thickness: 1px;            /* Độ dày viền thẻ */
 
+  /* --- Cấu hình ánh sáng leo ra khi rê chuột vào thẻ --- */
+  --glow-hover-thickness: 12px;             /* Độ dày ánh sáng leo ra (tăng lên 10px nếu muốn vòng sáng dày hơn) */
+  --glow-hover-blur: 35px;                 /* Độ tỏa mềm (nên lớn hơn thickness để ánh sáng loang mượt, không bị cứng) */
+  --glow-hover-color: #14b8a6; /* Màu và độ sáng */
+  --glow-hover-border: #14b8a6;            /* Màu viền thẻ khi sáng lên cho tiệp với ánh sáng */
+}
+
+.card {
+  border-radius: var(--card-radius);
+  border-width: var(--card-border-thickness);
+  border-style: solid;
+  border-color: #454547;
+  overflow: hidden;                        /* Bo tròn luôn 4 góc ảnh/nội dung bên trong thẻ */
+  box-shadow: none;                        /* Bình thường tắt hoàn toàn ánh sáng */
+  transition: box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.card:hover {
+  border-color: var(--glow-hover-border);
+  /* Gọi đúng 3 biến --glow-hover-* */
+  box-shadow: 0 0 var(--glow-hover-blur) var(--glow-hover-thickness) var(--glow-hover-color);
+}
 /* ==========================================================================
    2. THANH MENU TRÊN CÙNG (LOGO + CATEGORY)
    ========================================================================== */
@@ -64,7 +100,7 @@ body {
 .brand-icon {
   width: 30px;
   height: 30px;
-  color: var(--accent);
+  color: var(--text-main);
   flex-shrink: 0;
 }
 
@@ -180,18 +216,6 @@ body {
 /* ==========================================================================
    4. CHI TIẾT TỪNG THẺ SẢN PHẨM (CARD)
    ========================================================================== */
-.card {
-  background: var(--bg-card);
-  border: 1px solid var(--border-color);
-  display: flex;
-  flex-direction: column;
-  transition: box-shadow 0.2s ease, border-color 0.2s ease;
-}
-
-.card:hover {
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
-  border-color: rgba(13, 148, 136, 0.4);
-}
 
 /* --- Phần đầu thẻ: Avatar + Tên + Mã sản phẩm --- */
 .card-header {
@@ -224,7 +248,7 @@ body {
   transform: translateX(-50%);
   background: var(--accent);
   color: #ffffff;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
   line-height: 1;
   padding: 2px 5px;
@@ -358,7 +382,7 @@ body {
 }
 
 .badge-price {
-  background: var(--accent);
+  background: #333334;
   color: #ffffff;
   font-size: 16px;
   font-weight: 700;
@@ -427,4 +451,131 @@ body {
 
 .card-title:hover {
   color: var(--accent);
+}
+
+/* ==========================================================================
+   5. Ô TÌM KIẾM TRÊN THANH ĐIỀU HƯỚNG (GÓC PHẢI)
+   ========================================================================== */
+.search-box {
+  position: relative;
+  width: 240px;         /* Độ rộng ô tìm kiếm trên máy tính */
+  flex-shrink: 0;
+  margin-left: auto;    /* Đẩy sát sang mép phải thanh điều hướng */
+}
+
+.search-icon {
+  position: absolute;
+  left: 11px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 16px;
+  height: 16px;
+  color: var(--text-muted);
+  pointer-events: none;
+}
+
+.search-input {
+  width: 100%;
+  height: 36px;
+  padding: 0 32px 0 34px;
+  font-family: inherit;
+  font-size: 13.5px;
+  color: var(--text-main);
+  background: #f5f6f8;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  outline: none;
+  transition: background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.search-input:focus {
+  background: #ffffff;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.search-clear {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 22px;
+  height: 22px;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+  display: none;
+  align-items: center;
+  justify-content: center;
+}
+
+.search-clear.visible {
+  display: flex;
+}
+
+.search-clear:hover {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+/* Tự động sắp xếp gọn gàng trên màn hình điện thoại (< 768px) */
+@media (max-width: 768px) {
+  .navbar-inner {
+    height: auto;
+    flex-wrap: wrap;
+    gap: 10px 16px;
+    padding: 10px 16px;
+  }
+
+  .search-box {
+    order: 2;
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .category-nav {
+    order: 3;
+    width: 100%;
+    height: 44px;
+    flex: none;
+  }
+}
+
+/* 2. Đồng bộ các thành phần phụ với nền tối #252728 */
+.top-navbar {
+  border-bottom-color: var(--border-color);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+}
+
+.category-item {
+  color: #e5e7eb;
+}
+
+.search-input {
+  background: #1c1e1f;
+  border-color: var(--border-color);
+  color: var(--text-main);
+}
+
+.search-input::placeholder {
+  color: var(--text-muted);
+}
+
+.search-input:focus {
+  background: #181a1b;
+}
+
+.empty-state {
+  border-color: var(--border-color);
+}
+
+/* 2. Ký hiệu số nhỏ dưới avatar */
+.card.level-badge {
+  background-color: #38bdf8;               /* Nền xanh dương sáng */
+  color: #0f172a;                          /* Số màu tối đậm dễ đọc ở cỡ nhỏ */
+  border-color: #333334;                   /* Viền tiệp với nền thẻ */
 }

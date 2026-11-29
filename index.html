@@ -4,8 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>KingOfHandmade Store</title>
-
-  <!-- Liên kết file CSS giao diện -->
   <link rel="stylesheet" href="./css/style.css" />
 </head>
 <body>
@@ -14,7 +12,7 @@
   <header class="top-navbar">
     <div class="navbar-inner">
 
-      <!-- Logo thương hiệu bên trái (đổi tên shop ở đây) -->
+      <!-- Logo bên trái -->
       <a class="brand" href="#">
         <svg class="brand-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
           <path d="M12 2L3 7v10l9 5 9-5V7l-9-5zm0 2.3L18.7 8 12 11.7 5.3 8 12 4.3zM5 9.8l6 3.3v6.5l-6-3.3V9.8zm8 9.8v-6.5l6-3.3v6.5l-6 3.3z"/>
@@ -25,19 +23,34 @@
         </div>
       </a>
 
-      <!-- Danh sách các tab Category (tự động sinh ra từ js/data.js) -->
+      <!-- Danh sách Category ở giữa -->
       <nav id="categoryNav" class="category-nav" aria-label="Danh mục sản phẩm"></nav>
+
+      <!-- Ô tìm kiếm bên phải (chỉ tồn tại duy nhất 1 ID authorSearchInput trên toàn trang) -->
+      <div class="search-box">
+        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="11" cy="11" r="7"></circle>
+          <path d="M20 20l-3.5-3.5"></path>
+        </svg>
+        <input
+          id="authorSearchInput"
+          class="search-input"
+          type="text"
+          placeholder="Tìm theo author..."
+          autocomplete="off"
+        />
+        <button id="clearSearchBtn" class="search-clear" type="button" aria-label="Xóa từ khóa">&times;</button>
+      </div>
 
     </div>
   </header>
 
   <!-- ================= KHU VỰC HIỂN THỊ THẺ SẢN PHẨM ================= -->
   <main class="container">
-    <!-- Lưới thẻ sản phẩm (tự động sinh ra từ js/data.js) -->
     <div id="cardGrid" class="card-grid"></div>
   </main>
 
-  <!-- Nạp file dữ liệu TRƯỚC, rồi mới nạp file xử lý giao diện -->
+  <!-- Nạp data.js TRƯỚC main.js -->
   <script src="./js/data.js"></script>
   <script src="./js/main.js"></script>
 </body>

@@ -1,14 +1,12 @@
 /**
  * ============================================================================
- * FILE XỬ LÝ LOGIC HIỂN THỊ & TƯƠNG TÁC (Ít khi cần chỉnh sửa)
- * Đọc dữ liệu từ biến CATEGORIES và PRODUCTS đã khai báo trong js/data.js
+ * FILE XỬ LÝ LOGIC HIỂN THỊ, LỌC DANH MỤC, TÌM KIẾM & CUỘN ẢNH
  * ============================================================================
  */
 
-// Lưu danh mục đang được chọn (mặc định mở trang là "all" = Store)
-let activeCategory = "all";
+let activeCategory = "all"; // Danh mục đang chọn
+let searchQuery = "";       // Từ khóa đang nhập trong ô tìm kiếm
 
-// Icon tích xanh (SVG inline để không phụ thuộc thư viện ngoài)
 const VERIFIED_ICON = `
   <svg class="verified-icon" viewBox="0 0 24 24" fill="#0d9488" aria-hidden="true">
     <path d="M12 2l2.4 2.1 3.2-.3.9 3.1 2.8 1.6-1 3.1 1 3.1-2.8 1.6-.9 3.1-3.2-.3L12 22l-2.4-2.1-3.2.3-.9-3.1-2.8-1.6 1-3.1-1-3.1 2.8-1.6.9-3.1 3.2.3L12 2zm-1.2 13.4l5.2-5.2-1.4-1.4-3.8 3.8-1.8-1.8-1.4 1.4 3.2 3.2z"/>
@@ -16,8 +14,19 @@ const VERIFIED_ICON = `
 `;
 
 /**
- * Tạo ảnh giả hiển thị tên đường dẫn nếu file ảnh trong ./images/ chưa tồn tại.
- * Giúp phát hiện nhanh ảnh bị sai tên hoặc quên copy vào thư mục images/.
+ * Chuẩn hóa chuỗi: viết thường + bỏ dấu tiếng Việt để gõ không dấu vẫn tìm ra
+ */
+function normalizeText(text) {
+  return String(text || "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/đ/g, "d")
+    .trim();
+}
+
+/**
+ * Tạo ảnh giả khi chưa có file ảnh thật trong ./images/
  */
 function makePlaceholder(label) {
   const svg = `
@@ -31,13 +40,26 @@ function makePlaceholder(label) {
 }
 
 /**
- * 1. Vẽ thanh danh mục Category và gắn sự kiện lọc khi click
+ * 1. Vẽ thanh danh mục Category (hỗ trợ cả nút lọc và link ngoài như Đặt Hàng)
  */
 function renderCategories() {
   const nav = document.getElementById("categoryNav");
+  if (!nav || typeof CATEGORIES === "undefined") return;
+
   nav.innerHTML = "";
 
   CATEGORIES.forEach((cat) => {
+    if (cat.url) {
+      const link = document.createElement("a");
+      link.href = cat.url;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.className = "category-item category-link";
+      link.textContent = cat.label;
+      nav.appendChild(link);
+      return;
+    }
+
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = `category-item ${cat.id === activeCategory ? "active" : ""}`;
@@ -54,14 +76,16 @@ function renderCategories() {
 }
 
 /**
- * 2. Tạo phần tử DOM cho 1 thẻ sản phẩm (đã lược bỏ thanh tim/sao/lưu)
+ * 2. Dựng 1 thẻ sản phẩm (không có thanh tim/sao/lưu)
  */
 function createCard(item) {
   const card = document.createElement("article");
   card.className = "card";
 
-  // Dựng danh sách từng ảnh trong khung cuộn
-  const slidesHtml = item.images.map((src, idx) => `
+  const images = Array.isArray(item.images) ? item.images : [];
+  const hasMultipleImages = images.length > 1;
+
+  const slidesHtml = images.map((src, idx) => `
     <div class="carousel-slide">
       <img
         src="${src}"
@@ -72,9 +96,6 @@ function createCard(item) {
     </div>
   `).join("");
 
-  // Chỉ hiển thị nút mũi tên và hàng chấm nếu sản phẩm có từ 2 ảnh trở lên
-  const hasMultipleImages = item.images.length > 1;
-
   const navButtonsHtml = hasMultipleImages
     ? `<button class="nav-btn nav-prev" type="button" aria-label="Ảnh trước">&#8249;</button>
        <button class="nav-btn nav-next" type="button" aria-label="Ảnh sau">&#8250;</button>`
@@ -82,7 +103,7 @@ function createCard(item) {
 
   const dotsHtml = hasMultipleImages
     ? `<div class="dots-overlay">
-        ${item.images.map((_, idx) => `
+        ${images.map((_, idx) => `
           <button
             class="dot ${idx === 0 ? "active" : ""}"
             type="button"
@@ -100,7 +121,7 @@ function createCard(item) {
           class="avatar-img"
           src="${item.avatar}"
           alt="${item.author}"
-          onerror="this.onerror=null;this.src='${makePlaceholder(item.author.slice(0, 2))}';"
+          onerror="this.onerror=null;this.src='${makePlaceholder((item.author || "").slice(0, 2))}';"
         />
         ${item.level ? `<span class="level-badge">${item.level}</span>` : ""}
       </div>
@@ -110,7 +131,7 @@ function createCard(item) {
           <span class="author-name">${item.author}</span>
           ${item.verified ? VERIFIED_ICON : ""}
         </div>
-        <div class="author-handle">${item.handle}</div>
+        <div class="author-handle">${item.handle || ""}</div>
       </div>
     </header>
 
@@ -126,16 +147,16 @@ function createCard(item) {
     </div>
 
     <div class="card-body">
-      <a class="card-title" href="${item.link}">${item.title}</a>
+      <a class="card-title" href="${item.link || "#"}">${item.title}</a>
     </div>
   `;
 
-  initCarousel(card, item.images.length);
+  initCarousel(card, images.length);
   return card;
 }
 
 /**
- * 3. Gắn tính năng cuộn ngang, bấm mũi tên, bấm chấm tròn và kéo thả chuột cho ảnh
+ * 3. Gắn tính năng cuộn ngang, bấm mũi tên, bấm chấm tròn và kéo thả chuột
  */
 function initCarousel(card, totalSlides) {
   if (totalSlides <= 1) return;
@@ -160,7 +181,6 @@ function initCarousel(card, totalSlides) {
     updateDots(currentIndex);
   };
 
-  // Đồng bộ chấm tròn khi người dùng vuốt tay hoặc lăn trackpad
   track.addEventListener("scroll", () => {
     const index = Math.round(track.scrollLeft / track.clientWidth);
     if (index !== currentIndex && index >= 0 && index < totalSlides) {
@@ -169,16 +189,13 @@ function initCarousel(card, totalSlides) {
     }
   });
 
-  // Chuyển ảnh bằng nút mũi tên
   prevBtn.addEventListener("click", () => goToSlide(currentIndex - 1));
   nextBtn.addEventListener("click", () => goToSlide(currentIndex + 1));
 
-  // Chuyển ảnh bằng cách bấm trực tiếp chấm tròn
   dots.forEach((dot) => {
     dot.addEventListener("click", () => goToSlide(Number(dot.dataset.index)));
   });
 
-  // Hỗ trợ giữ chuột kéo ngang trên máy tính
   let isDown = false;
   let startX = 0;
   let startScrollLeft = 0;
@@ -208,26 +225,85 @@ function initCarousel(card, totalSlides) {
 }
 
 /**
- * 4. Lọc và hiển thị danh sách thẻ theo danh mục đang chọn
+ * 4. Lọc và hiển thị danh sách sản phẩm theo Category + từ khóa Author
  */
 function renderProducts() {
   const grid = document.getElementById("cardGrid");
+  if (!grid || typeof PRODUCTS === "undefined") return;
+
   grid.innerHTML = "";
 
-  const filtered = activeCategory === "all"
-    ? PRODUCTS
-    : PRODUCTS.filter((p) => p.category === activeCategory);
+  const keyword = normalizeText(searchQuery);
+
+  const filtered = PRODUCTS.filter((p) => {
+    const matchCategory = activeCategory === "all" || p.category === activeCategory;
+    // Đang lọc theo trường author; nếu muốn tìm thêm theo title/handle thì nối thêm vào chuỗi bên dưới
+    const matchAuthor = !keyword || normalizeText(p.author).includes(keyword);
+    return matchCategory && matchAuthor;
+  });
 
   if (filtered.length === 0) {
-    grid.innerHTML = `<div class="empty-state">Chưa có sản phẩm nào trong danh mục này.</div>`;
+    const emptyEl = document.createElement("div");
+    emptyEl.className = "empty-state";
+    emptyEl.textContent = keyword
+      ? `Không tìm thấy sản phẩm nào có author khớp với "${searchQuery.trim()}".`
+      : "Chưa có sản phẩm nào trong danh mục này.";
+    grid.appendChild(emptyEl);
     return;
   }
 
   filtered.forEach((item) => grid.appendChild(createCard(item)));
 }
 
-/* Khởi chạy ngay khi trang tải xong */
+/**
+ * 5. Gắn sự kiện tìm kiếm (lọc ngay khi gõ từng phím + hỗ trợ Enter và nút xóa ×)
+ */
+function initSearch() {
+  const input = document.getElementById("authorSearchInput");
+  const clearBtn = document.getElementById("clearSearchBtn");
+
+  if (!input) {
+    console.error("Không tìm thấy thẻ <input id='authorSearchInput'> trong index.html");
+    return;
+  }
+
+  const handleSearchUpdate = () => {
+    searchQuery = input.value;
+    if (clearBtn) {
+      clearBtn.classList.toggle("visible", searchQuery.length > 0);
+    }
+    renderProducts();
+  };
+
+  // Lọc ngay mỗi khi gõ hoặc xóa ký tự
+  input.addEventListener("input", handleSearchUpdate);
+  // Bổ sung cho bộ gõ có dấu
+  input.addEventListener("compositionend", handleSearchUpdate);
+
+  // Vẫn cho phép nhấn Enter để lọc lại (không reload trang)
+  input.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      handleSearchUpdate();
+    }
+  });
+
+  if (clearBtn) {
+    clearBtn.addEventListener("click", () => {
+      input.value = "";
+      handleSearchUpdate();
+      input.focus();
+    });
+  }
+}
+
+/* Khởi chạy toàn bộ ứng dụng khi trang tải xong */
 document.addEventListener("DOMContentLoaded", () => {
+  if (typeof CATEGORIES === "undefined" || typeof PRODUCTS === "undefined") {
+    console.error("Chưa nạp được js/data.js. Kiểm tra lại đường dẫn ./js/data.js trong index.html");
+    return;
+  }
   renderCategories();
+  initSearch();
   renderProducts();
 });
