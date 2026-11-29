@@ -3,30 +3,574 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Trang thông tin</title>
+  <title>Danh sách sản phẩm</title>
   <style>
-    body {
-      font-family: system-ui, sans-serif;
-      max-width: 720px;
-      margin: 40px auto;
-      padding: 0 20px;
-      line-height: 1.6;
-      color: #111827;
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
     }
-    .box {
-      background: #f3f4f6;
-      padding: 16px 20px;
-      border-radius: 8px;
-      margin-top: 16px;
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background-color: #f5f6f8;
+      color: #1a1a1a;
+      padding: 32px 20px;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    /* Lưới thẻ sản phẩm tự động co giãn theo màn hình */
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 24px;
+    }
+
+    /* Khung thẻ chính */
+    .card {
+      background: #ffffff;
+      border: 1px solid #dcdcdc;
+      display: flex;
+      flex-direction: column;
+      transition: box-shadow 0.2s ease;
+    }
+
+    .card:hover {
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+    }
+
+    /* Phần đầu thẻ: Avatar + Tên tác giả */
+    .card-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+    }
+
+    .avatar-wrap {
+      position: relative;
+      width: 38px;
+      height: 38px;
+      flex-shrink: 0;
+    }
+
+    .avatar-img {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+      background: #e5e7eb;
+      display: block;
+    }
+
+    .level-badge {
+      position: absolute;
+      bottom: -4px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1eb5d8;
+      color: #ffffff;
+      font-size: 10px;
+      font-weight: 700;
+      line-height: 1;
+      padding: 2px 5px;
+      border-radius: 3px;
+      border: 1px solid #ffffff;
+    }
+
+    .author-info {
+      min-width: 0;
+    }
+
+    .author-name-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .author-name {
+      font-size: 15px;
+      font-weight: 700;
+      color: #111111;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .verified-icon {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+    }
+
+    .author-handle {
+      font-size: 13px;
+      color: #8c8c8c;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Khu vực ảnh cuộn ngang (Carousel) */
+    .carousel-wrapper {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      background: #141414;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    .carousel-track {
+      display: flex;
+      width: 100%;
+      height: 100%;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-behavior: smooth;
+      scrollbar-width: none; /* Ẩn thanh cuộn trên Firefox */
+      cursor: grab;
+    }
+
+    .carousel-track::-webkit-scrollbar {
+      display: none; /* Ẩn thanh cuộn trên Chrome/Edge/Safari */
+    }
+
+    .carousel-track.is-dragging {
+      cursor: grabbing;
+      scroll-snap-type: none;
+      scroll-behavior: auto;
+    }
+
+    .carousel-slide {
+      flex: 0 0 100%;
+      width: 100%;
+      height: 100%;
+      scroll-snap-align: start;
+      position: relative;
+      background: #141414;
+    }
+
+    .carousel-slide img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      pointer-events: none;
+    }
+
+    /* Nút chuyển ảnh trái/phải (hiện khi rê chuột vào ảnh) */
+    .nav-btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 32px;
+      height: 32px;
+      border: none;
+      border-radius: 50%;
+      background: rgba(0, 0, 0, 0.45);
+      color: #ffffff;
+      font-size: 18px;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      opacity: 0;
+      transition: opacity 0.2s ease, background 0.2s ease;
+      z-index: 3;
+    }
+
+    .carousel-wrapper:hover .nav-btn {
+      opacity: 1;
+    }
+
+    .nav-btn:hover {
+      background: rgba(0, 0, 0, 0.75);
+    }
+
+    .nav-prev { left: 8px; }
+    .nav-next { right: 8px; }
+
+    /* Nhãn giá và giảm giá góc trên phải */
+    .price-stack {
+      position: absolute;
+      top: 10px;
+      right: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 4px;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    .badge-price {
+      background: #59c21d;
+      color: #ffffff;
+      font-size: 16px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 3px 0 0 3px;
+      letter-spacing: 0.2px;
+    }
+
+    .badge-discount {
+      background: #e13b44;
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 3px 0 0 3px;
+    }
+
+    /* Dải nền mờ nhẹ ở đáy ảnh để chấm trắng luôn rõ */
+    .dots-overlay {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      padding: 18px 0 10px;
+      background: linear-gradient(to top, rgba(0, 0, 0, 0.55), transparent);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 6px;
+      z-index: 2;
+    }
+
+    .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.5);
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      transition: width 0.2s ease, background-color 0.2s ease;
+    }
+
+    .dot.active {
+      width: 16px;
+      background: #ffffff;
+    }
+
+    /* Tiêu đề sản phẩm */
+    .card-body {
+      padding: 12px 14px 8px;
+      flex: 1;
+    }
+
+    .card-title {
+      font-size: 17px;
+      font-weight: 700;
+      line-height: 1.35;
+      color: #111111;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      min-height: 46px;
+      text-decoration: none;
+    }
+
+    .card-title:hover {
+      color: #2563eb;
+    }
+
+    /* Thanh tương tác dưới cùng */
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 14px 12px;
+      color: #555555;
+      font-size: 14px;
+    }
+
+    .stat-btn {
+      background: none;
+      border: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: #555555;
+      font-size: 14px;
+      cursor: pointer;
+      padding: 4px;
+    }
+
+    .stat-btn svg {
+      width: 20px;
+      height: 20px;
+      transition: transform 0.15s ease;
+    }
+
+    .stat-btn:active svg {
+      transform: scale(1.15);
+    }
+
+    .stat-btn.liked {
+      color: #e13b44;
+    }
+
+    .stat-btn.liked svg path {
+      fill: #e13b44;
+      stroke: #e13b44;
+    }
+
+    .stat-btn.saved svg path {
+      fill: #111111;
+      stroke: #111111;
+    }
+
+    .rating-info {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      color: #888888;
+      font-size: 14px;
+    }
+
+    .rating-info svg {
+      width: 18px;
+      height: 18px;
     }
   </style>
 </head>
 <body>
-  <h1>Xin chào, đây là trang web của tôi</h1>
-  <p>Trang này được triển khai trực tiếp bằng GitHub Pages.</p>
-  <div class="box">
-    <h2>Thông tin cần hiển thị</h2>
-    <p>Nhập nội dung giới thiệu, sản phẩm hoặc thông tin liên hệ tại đây.</p>
+  <div class="container">
+    <div id="cardGrid" class="card-grid"></div>
   </div>
+
+  <script>
+    // === DANH SÁCH SẢN PHẨM (chỉnh đường dẫn ảnh trong thư mục ./images/) ===
+    const PRODUCTS = [
+      {
+        author: "3Demon",
+        handle: "@3Demon",
+        verified: true,
+        level: 22,
+        avatar: "./images/avatar-1.jpg",
+        price: "$3.50",
+        discount: "-30%",
+        title: "Gandalf the Grey Rivendell Staff",
+        link: "#",
+        likes: 142,
+        stars: 5,
+        images: [
+          "./images/sp1-1.jpg",
+          "./images/sp1-2.jpg",
+          "./images/sp1-3.jpg",
+          "./images/sp1-4.jpg"
+        ]
+      },
+      {
+        author: "THING_THREED",
+        handle: "@THING_THREED_4184514",
+        verified: false,
+        level: 7,
+        avatar: "./images/avatar-2.jpg",
+        price: "$55",
+        discount: "",
+        title: "PROJECT HAIL MARY SPACESUIT !!!WITHOUT SUPPORTS NEEDED",
+        link: "#",
+        likes: 11,
+        stars: 0,
+        images: [
+          "./images/sp2-1.jpg",
+          "./images/sp2-2.jpg",
+          "./images/sp2-3.jpg"
+        ]
+      }
+    ];
+
+    // Ảnh thay thế tự động nếu chưa chép file vào thư mục images/
+    function makePlaceholder(label) {
+      const svg = `
+        <svg xmlns="http://www.w3.org/2000/svg" width="600" height="450">
+          <rect width="100%" height="100%" fill="#26292e"/>
+          <text x="50%" y="50%" fill="#9ca3af" font-family="sans-serif" font-size="20"
+                text-anchor="middle" dominant-baseline="middle">${label}</text>
+        </svg>`;
+      return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+    }
+
+    const ICONS = {
+      verified: `<svg class="verified-icon" viewBox="0 0 24 24" fill="#29a9e0"><path d="M12 2l2.4 2.1 3.2-.3.9 3.1 2.8 1.6-1 3.1 1 3.1-2.8 1.6-.9 3.1-3.2-.3L12 22l-2.4-2.1-3.2.3-.9-3.1-2.8-1.6 1-3.1-1-3.1 2.8-1.6.9-3.1 3.2.3L12 2zm-1.2 13.4l5.2-5.2-1.4-1.4-3.8 3.8-1.8-1.8-1.4 1.4 3.2 3.2z"/></svg>`,
+      heart: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-7.2-4.7-9.3-8.6C1 9.2 2.7 5.5 6.3 5.1c2-.2 3.7.8 4.7 2.2 1-1.4 2.7-2.4 4.7-2.2 3.6.4 5.3 4.1 3.6 7.3C19.2 16.3 12 21 12 21z"/></svg>`,
+      starFilled: `<svg viewBox="0 0 24 24" fill="#9ca3af"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5-4.8-4.6 6.6-.9L12 2.5z"/></svg>`,
+      starOutline: `<svg viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="1.7"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5-4.8-4.6 6.6-.9L12 2.5z"/></svg>`,
+      bookmark: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 3h12v18l-6-4-6 4V3z"/></svg>`
+    };
+
+    function createCard(item) {
+      const card = document.createElement("article");
+      card.className = "card";
+
+      const slidesHtml = item.images.map((src, idx) => `
+        <div class="carousel-slide">
+          <img src="${src}" alt="${item.title} - ảnh ${idx + 1}" loading="lazy"
+               onerror="this.onerror=null;this.src='${makePlaceholder(src)}';" />
+        </div>
+      `).join("");
+
+      const dotsHtml = item.images.length > 1
+        ? `<div class="dots-overlay">
+            ${item.images.map((_, idx) => `<button class="dot ${idx === 0 ? "active" : ""}" data-index="${idx}" aria-label="Ảnh ${idx + 1}"></button>`).join("")}
+           </div>`
+        : "";
+
+      const navButtonsHtml = item.images.length > 1
+        ? `<button class="nav-btn nav-prev" aria-label="Ảnh trước">&#8249;</button>
+           <button class="nav-btn nav-next" aria-label="Ảnh sau">&#8250;</button>`
+        : "";
+
+      card.innerHTML = `
+        <header class="card-header">
+          <div class="avatar-wrap">
+            <img class="avatar-img" src="${item.avatar}" alt="${item.author}"
+                 onerror="this.onerror=null;this.src='${makePlaceholder(item.author.slice(0, 2))}';" />
+            ${item.level ? `<span class="level-badge">${item.level}</span>` : ""}
+          </div>
+          <div class="author-info">
+            <div class="author-name-row">
+              <span class="author-name">${item.author}</span>
+              ${item.verified ? ICONS.verified : ""}
+            </div>
+            <div class="author-handle">${item.handle}</div>
+          </div>
+        </header>
+
+        <div class="carousel-wrapper">
+          <div class="price-stack">
+            ${item.price ? `<span class="badge-price">${item.price}</span>` : ""}
+            ${item.discount ? `<span class="badge-discount">${item.discount}</span>` : ""}
+          </div>
+          <div class="carousel-track">${slidesHtml}</div>
+          ${navButtonsHtml}
+          ${dotsHtml}
+        </div>
+
+        <div class="card-body">
+          <a class="card-title" href="${item.link}">${item.title}</a>
+        </div>
+
+        <footer class="card-footer">
+          <button class="stat-btn like-btn" type="button">
+            ${ICONS.heart}
+            <span class="like-count">${item.likes}</span>
+          </button>
+          <div class="rating-info">
+            ${item.stars > 0 ? ICONS.starFilled : ICONS.starOutline}
+            <span>${item.stars}</span>
+          </div>
+          <button class="stat-btn save-btn" type="button" aria-label="Lưu">
+            ${ICONS.bookmark}
+          </button>
+        </footer>
+      `;
+
+      initCarousel(card, item.images.length);
+      initFooterActions(card);
+      return card;
+    }
+
+    function initCarousel(card, totalSlides) {
+      if (totalSlides <= 1) return;
+
+      const track = card.querySelector(".carousel-track");
+      const dots = card.querySelectorAll(".dot");
+      const prevBtn = card.querySelector(".nav-prev");
+      const nextBtn = card.querySelector(".nav-next");
+
+      let currentIndex = 0;
+
+      function goToSlide(index) {
+        currentIndex = (index + totalSlides) % totalSlides;
+        track.scrollTo({
+          left: currentIndex * track.clientWidth,
+          behavior: "smooth"
+        });
+        updateDots(currentIndex);
+      }
+
+      function updateDots(activeIdx) {
+        dots.forEach((dot, i) => dot.classList.toggle("active", i === activeIdx));
+      }
+
+      // Cập nhật chấm tròn khi vuốt cảm ứng hoặc cuộn trackpad
+      track.addEventListener("scroll", () => {
+        const index = Math.round(track.scrollLeft / track.clientWidth);
+        if (index !== currentIndex && index >= 0 && index < totalSlides) {
+          currentIndex = index;
+          updateDots(currentIndex);
+        }
+      });
+
+      // Bấm nút mũi tên trái/phải
+      prevBtn.addEventListener("click", () => goToSlide(currentIndex - 1));
+      nextBtn.addEventListener("click", () => goToSlide(currentIndex + 1));
+
+      // Bấm trực tiếp vào từng chấm tròn
+      dots.forEach((dot) => {
+        dot.addEventListener("click", () => goToSlide(Number(dot.dataset.index)));
+      });
+
+      // Hỗ trợ giữ chuột kéo ngang trên máy tính
+      let isDown = false;
+      let startX = 0;
+      let startScrollLeft = 0;
+
+      track.addEventListener("mousedown", (e) => {
+        isDown = true;
+        track.classList.add("is-dragging");
+        startX = e.pageX;
+        startScrollLeft = track.scrollLeft;
+      });
+
+      const stopDragging = () => {
+        if (!isDown) return;
+        isDown = false;
+        track.classList.remove("is-dragging");
+        const nearest = Math.round(track.scrollLeft / track.clientWidth);
+        goToSlide(nearest);
+      };
+
+      track.addEventListener("mousemove", (e) => {
+        if (!isDown) return;
+        e.preventDefault();
+        const walk = e.pageX - startX;
+        track.scrollLeft = startScrollLeft - walk;
+      });
+
+      track.addEventListener("mouseup", stopDragging);
+      track.addEventListener("mouseleave", stopDragging);
+    }
+
+    function initFooterActions(card) {
+      const likeBtn = card.querySelector(".like-btn");
+      const likeCountEl = card.querySelector(".like-count");
+      const saveBtn = card.querySelector(".save-btn");
+
+      likeBtn.addEventListener("click", () => {
+        const isLiked = likeBtn.classList.toggle("liked");
+        const count = Number(likeCountEl.textContent);
+        likeCountEl.textContent = isLiked ? count + 1 : count - 1;
+      });
+
+      saveBtn.addEventListener("click", () => {
+        saveBtn.classList.toggle("saved");
+      });
+    }
+
+    // Render toàn bộ thẻ ra giao diện
+    const grid = document.getElementById("cardGrid");
+    PRODUCTS.forEach((item) => grid.appendChild(createCard(item)));
+  </script>
 </body>
 </html>
