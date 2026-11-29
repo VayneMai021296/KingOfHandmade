@@ -1,0 +1,132 @@
+/**
+ * ============================================================================
+ * FILE DỮ LIỆU DANH MỤC & SẢN PHẨM
+ * - Muốn thêm danh mục mới: thêm 1 dòng vào mảng CATEGORIES.
+ * - Muốn thêm sản phẩm mới: copy 1 khối { ... } trong mảng PRODUCTS và sửa nội dung.
+ * ============================================================================
+ */
+
+/* 1. DANH SÁCH DANH MỤC HIỂN THỊ TRÊN THANH MENU */
+const CATEGORIES = [
+  { id: "all",          label: "Store" },              // "all" luôn hiển thị tất cả sản phẩm
+  { id: "bottom-panel", label: "Bottom Panel" },
+  { id: "keycap-laser", label: "Keycap Khắc Laser" }
+];
+
+/* 2. DANH SÁCH SẢN PHẨM HIỂN THỊ DƯỚI DẠNG THẺ */
+const PRODUCTS = [
+  {
+    category: "bottom-panel",                          // Khớp với "id" trong CATEGORIES ở trên
+    author: " Saber Bottom Panel",                            // Tên tiêu đề nhỏ cạnh avatar
+    handle: "@Bottom_Panel_Saber_001",                       // Mã định danh / dòng mô tả phụ
+    verified: true,                                    // true: hiện tích xanh | false: ẩn tích xanh
+    level: 22,                                         // Số trên huy hiệu dưới avatar (để "" nếu muốn ẩn)
+    avatar: "./images/avatar.png",                   // Ảnh đại diện tròn
+    price: "225.900 vnd",                              // Giá bán (nhãn màu xanh)
+    discount: "",                                      // Nhãn giảm giá màu đỏ (ví dụ "-20%", để "" nếu không giảm)
+    title: "Bottom Panel Bằng Mica Trong 2mm Dán Hình In UV-DTF", // Tên sản phẩm dưới khung ảnh
+    link: "#",                                         // Link chi tiết hoặc link đặt mua (Shopee/Facebook/Zalo)
+    images: [                                          // Danh sách ảnh để cuộn ngang
+      "./images/bottompanel/bt1.jpeg",
+    ]
+  },
+  {
+    category: "bottom-panel",                          // Khớp với "id" trong CATEGORIES ở trên
+    author: " Fan Art Bottom Panel",                            // Tên tiêu đề nhỏ cạnh avatar
+    handle: "@Bottom_Panel_Fan_Art_001",                       // Mã định danh / dòng mô tả phụ
+    verified: true,                                    // true: hiện tích xanh | false: ẩn tích xanh
+    level: 22,                                         // Số trên huy hiệu dưới avatar (để "" nếu muốn ẩn)
+    avatar: "./images/avatar.png",                   // Ảnh đại diện tròn
+    price: "225.900 vnd",                              // Giá bán (nhãn màu xanh)
+    discount: "",                                      // Nhãn giảm giá màu đỏ (ví dụ "-20%", để "" nếu không giảm)
+    title: "Bottom Panel Bằng Mica Trong 2mm Dán Hình In UV-DTF", // Tên sản phẩm dưới khung ảnh
+    link: "#",                                         // Link chi tiết hoặc link đặt mua (Shopee/Facebook/Zalo)
+    images: [                                          // Danh sách ảnh để cuộn ngang
+      "./images/bottompanel/bt2.jpeg",
+    ]
+  },
+    // -------------------------------------- Dành cho Keycap Khắc Laser--------------------------------------
+  {
+    category: "keycap-laser",
+    author: "Keycap Đỏ Khắc",
+    handle: "@Keycap_Engraving_AutoTranformer_001",
+    verified: false,
+    level: 7,
+    avatar: "./images/avatar.png",
+    price: "125.900 vnd",
+    discount: "",
+    title: "Keycap R4 Profile Khắc AutoTranformer",
+    link: "#",
+    images: [
+      "./images/keycap/kc1.jpeg",
+    ]
+  },
+  {
+    category: "keycap-laser",
+    author: "Keycap Đỏ Khắc",
+    handle: "@Keycap_Engraving_AutoTranformer_001",
+    verified: false,
+    level: 7,
+    avatar: "./images/avatar.png",
+    price: "125.900 vnd",
+    discount: "",
+    title: "Keycap R4 Profile Khắc Hình Bát Quái",
+    link: "#",
+    images: [
+      "./images/keycap/kc2.jpeg",
+    ]
+  },
+  // -------------------------------------- Dành cho Keycap Không Khắc --------------------------------------
+    {
+    category: "keycap-laser",
+    author: "Keycap Vàng 2.25U R2 Profile",
+    handle: "@Keycap_yellow_001",
+    verified: false,
+    level: 7,
+    avatar: "./images/avatar.png",
+    price: "125.900 vnd",
+    discount: "",
+    title: "Keycap R2 2.25U Profile Không Khắc" ,
+    link: "#",
+    images: [
+      "./images/keycap/kcv1.jpeg",
+      "./images/keycap/kcv2.jpeg",
+        "./images/keycap/kcv3.jpeg"
+    ]
+  },
+  {
+    category: "keycap-laser",
+    author: "Keycap Xanh 2.25U R2 Profile",
+    handle: "@Keycap_blue_001",
+    verified: false,
+    level: 7,
+    avatar: "./images/avatar.png",
+    price: "98500 vnd",
+    discount: "",
+    title: "Keycap R2 2.25U Profile Không Khắc" ,
+    link: "#",
+    images: [
+      "./images/keycap/kcx1.jpeg",
+      "./images/keycap/kcx2.jpeg",
+      "./images/keycap/kcx3.jpeg"
+    ]
+  },
+  {
+    category: "keycap-laser",
+    author: "Keycap Bạc 2.25U R2 Profile",
+    handle: "@Keycap_silver_001",
+    verified: false,
+    level: 7,
+    avatar: "./images/avatar.png",
+    price: "98500 vnd",
+    discount: "",
+    title: "Keycap R2 2.25U Profile Không Khắc" ,
+    link: "#",
+    images: [
+      "./images/keycap/kct1.jpeg",
+      "./images/keycap/kct2.jpeg",
+        "./images/keycap/kct3.jpeg"
+    ]
+  }
+  
+];
